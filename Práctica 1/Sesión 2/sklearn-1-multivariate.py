@@ -10,10 +10,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
-from klearn.feature_selection import SelectorBest, f_regression
+from sklearn.feature_selection import SelectKBest, f_regression
 
 CARPETA = Path(__file__).resolve().parent
 FIGURAS = CARPETA / "figuras"
+FIGURAS.mkdir(parents=True, exist_ok=True)
 
 
 def guardar(nombre, rect=None):
@@ -32,10 +33,21 @@ print(y.shape)
 k = 5
 
 modelos = {
-    "Lineal": make_pipeline(SelectorBest(score_func_f_regression, k=k), LinearRegression()),
-    "SVR": make_pipeline(SelectorBest(score_func_f_regression, k=k), StandardScaler(), SVR(kernel="rbf", C=10, epsilon=1)),
-    "Bosque": make_pipeline(SelectorBest(score_func_f_regression, k=k), RandomForestRegressor(n_estimators=300, random_state=42)),
+    "Lineal": make_pipeline(
+        SelectKBest(score_func=f_regression, k=k),
+        LinearRegression()
+    ),
+    "SVR": make_pipeline(
+        SelectKBest(score_func=f_regression, k=k),
+        StandardScaler(),
+        SVR(kernel="rbf", C=10, epsilon=1)
+    ),
+    "Bosque": make_pipeline(
+        SelectKBest(score_func=f_regression, k=k),
+        RandomForestRegressor(n_estimators=300, random_state=42)
+    ),
 }
+
 predicciones = {}
 for nombre, modelo in modelos.items():
     modelo.fit(X, y)

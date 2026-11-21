@@ -13,7 +13,7 @@ from sklearn.svm import SVR
 
 CARPETA = Path(__file__).resolve().parent
 FIGURAS = CARPETA / "figuras"
-
+FIGURAS.mkdir(parents=True, exist_ok=True)
 
 def guardar(nombre):
     plt.tight_layout()

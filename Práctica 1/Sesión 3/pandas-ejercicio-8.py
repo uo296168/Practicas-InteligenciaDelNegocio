@@ -15,9 +15,14 @@ from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier
 
 from sklearn.inspection import permutation_importance
+from sklearn.impute import SimpleImputer
+
+from sklearn.model_selection import cross_val_predict
+from sklearn.metrics import confusion_matrix, classification_report
 
 CARPETA = Path(__file__).resolve().parent
 df = pd.read_excel(CARPETA / "Churn_Modelling_sintetico_NANs.xlsx")
+df_original = df.copy()
 
 # %% Primer diagnóstico
 print(df.head())
@@ -93,6 +98,12 @@ X_clas = df[
 
 y_clas = df["Exited"]
 
+print("\nDistribución de clases:")
+print(y_clas.value_counts(normalize=True))
+
+print("\nAccuracy de la clase mayoritaria:")
+print(y_clas.value_counts(normalize=True).max())
+
 
 clasificadores = {
 
@@ -130,27 +141,33 @@ for nombre, modelo in clasificadores.items():
 
 # Implementar la matriz de confusión
 
+# %% Matriz de confusión - Regresión logística
+
+predicciones = cross_val_predict(
+    clasificadores["Regresión logística"],
+    X_clas,
+    y_clas,
+    cv=particiones
+)
+
+matriz = confusion_matrix(y_clas, predicciones)
+
+print("\nMatriz de confusión:")
+print(matriz)
+
+print("\nInforme de clasificación:")
+print(classification_report(y_clas, predicciones))
+
 # Metodo de imputación: rellenar con la media de cada columna numérica.
 
-df_imputado = df.copy()
+# %% 6. Imputación de valores perdidos
 
-columnas_numericas = [
-    "CreditScore",
-    "Age",
-    "Tenure",
-    "Balance",
-    "NumOfProducts",
-    "HasCrCard",
-    "IsActiveMember",
-]
+# Recuperamos los datos originales
+df_imputado = df_original.dropna(
+    subset=["EstimatedSalary"]
+).copy()
 
-for columna in columnas_numericas:
-    df_imputado[columna] = df_imputado[columna].fillna(
-        df_imputado[columna].mean()
-    )
-
-print(df_imputado.isna().sum())
-
+# Seleccionamos las variables de entrada
 X = df_imputado[
     [
         "CreditScore",
@@ -165,10 +182,16 @@ X = df_imputado[
 
 y = df_imputado["EstimatedSalary"]
 
+# Evaluamos los modelos incluyendo la imputación
 for nombre, modelo in modelos.items():
 
+    modelo_con_imputacion = make_pipeline(
+        SimpleImputer(strategy="mean"),
+        modelo
+    )
+
     puntuaciones = cross_val_score(
-        modelo,
+        modelo_con_imputacion,
         X,
         y,
         cv=particiones,
@@ -184,36 +207,29 @@ for nombre, modelo in modelos.items():
 
 # %% Importancia de variables - Regresión lineal
 
-modelo_lineal = LinearRegression()
+
+modelo_lineal = make_pipeline( #añadimos imputacion de los valores perdidos en la construcción del modelo
+    SimpleImputer(strategy="mean"),
+    StandardScaler(),
+    LinearRegression()
+)
+
 modelo_lineal.fit(X, y)
 
-importancias_lineal = pd.Series(
-    modelo_lineal.coef_,
+coeficientes = modelo_lineal.named_steps["linearregression"].coef_ #Extraemos los coeficientes de regresion lineal para cada variable de entrada con el fin de poder analizar su importancia relativa en la predicción de la variable objetivo
+
+importancias_lineal = pd.Series( #realizamos un objeto Series de pandas para poder ordenar los coeficientes y ver cuales son las variables más importantes en la predicción de la variable objetivo
+    coeficientes,
     index=X.columns
 )
 
 print("\nCoeficientes de regresión lineal:")
-print(importancias_lineal.sort_values(key=abs, ascending=False))
-
-# %% Importancia de variables - Random Forest
-
-modelo_bosque = RandomForestRegressor(
-    random_state=42
-)
-
-modelo_bosque.fit(X, y)
-
-importancias_bosque = pd.Series(
-    modelo_bosque.feature_importances_,
-    index=X.columns
-)
-
-print("\nImportancia de variables en Random Forest:")
-print(importancias_bosque.sort_values(ascending=False))
+print(importancias_lineal.sort_values(key=abs, ascending=False)) #establecemos los criterios de ordenacion
 
 # %% Importancia de variables - SVR
 
 modelo_svr = make_pipeline(
+    SimpleImputer(strategy="mean"),
     StandardScaler(),
     SVR()
 )
@@ -236,5 +252,22 @@ importancias_svr = pd.Series(
 
 print("\nImportancia de variables en SVR:")
 print(importancias_svr.sort_values(ascending=False))
+
+# %% Importancia de variables - Random Forest
+
+modelo_bosque = make_pipeline(
+    SimpleImputer(strategy="mean"),
+    RandomForestRegressor(random_state=42)
+)
+
+modelo_bosque.fit(X, y)
+
+importancias_bosque = pd.Series(
+    modelo_bosque.named_steps["randomforestregressor"].feature_importances_,
+    index=X.columns
+)
+
+print("\nImportancia de variables en Random Forest:")
+print(importancias_bosque.sort_values(ascending=False))
 
 
