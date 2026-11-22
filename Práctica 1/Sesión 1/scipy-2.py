@@ -29,7 +29,9 @@ ejes[0].plot(x, uniform.pdf(x, loc=2, scale=1))
 ejes[0].set_title("Densidad")
 ejes[0].set_xlabel("x")
 ejes[0].set_ylabel("f(x)")
-ejes[0].set_xlim(-0.05, 1.1) # establecemos los limites del eje x como -0.05 y 1.1 para que la grafica de la densidad se vea centrada en el intervalo [2,3] y no se corte en los extremos.
+ejes[0].set_xlim(1.5, 3.5)
+ejes[0].set_ylim(-0.05, 1.1)
+
 
 ejes[1].plot(x, uniform.cdf(x, loc=2, scale=1))
 ejes[1].set_title("Distribución acumulada")

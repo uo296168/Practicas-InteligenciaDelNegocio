@@ -133,3 +133,16 @@ fig.suptitle("Predicciones de validación cruzada")
 
 plt.tight_layout(rect=[0, 0, 1, 0.92])
 plt.show()
+
+print("\nResultados con las 13 variables:")
+
+for nombre, modelo in modelos.items():
+    modelo.set_params(selectkbest__k=13)
+
+    scores = cross_val_score(
+        modelo, X, y,
+        scoring="neg_mean_squared_error",
+        cv=particiones
+    )
+
+    print(f"{nombre}: MSE = {-scores.mean():.3f}")

@@ -85,3 +85,34 @@ ejes[0].set_ylabel("MEDV")
 ejes[0].legend()
 fig.suptitle("Predicciones al ordenar las viviendas por el precio observado")
 guardar("sklearn-1-multivariante-comparacion-orden-y.png", rect=[0, 0, 1, 0.92])
+
+from sklearn.metrics import mean_squared_error
+
+modelo_svr = modelos["SVR"]
+
+# Comparativa de kernels y valores de C para el modelo SVR
+for kernel in ["linear", "rbf", "poly"]:
+    for c in [1, 10, 100]:
+        modelo_svr.set_params(svr__kernel=kernel, svr__C=c)
+
+        modelo_svr.fit(X, y)
+        prediccion = modelo_svr.predict(X)
+
+        mse = mean_squared_error(y, prediccion)
+
+        print(f"Kernel: {kernel}, C: {c}, MSE: {mse:.3f}")
+        
+        modelos["SVR"].set_params(svr__kernel="rbf", svr__C=10)
+        
+
+for k in [3, 5, 8]:
+    print(f"\nResultados con k={k}")
+
+    for nombre, modelo in modelos.items():
+        modelo.set_params(selectkbest__k=k)
+        modelo.fit(X, y)
+
+        prediccion = modelo.predict(X)
+        mse = mean_squared_error(y, prediccion)
+
+        print(f"{nombre}: MSE = {mse:.3f}")
