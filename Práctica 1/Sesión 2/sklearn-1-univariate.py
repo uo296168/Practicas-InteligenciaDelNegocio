@@ -46,10 +46,10 @@ guardar("sklearn-1-univariante-datos.png")
 
 # %% Ordenación por el precio observado
 # El eje horizontal es el rango de la vivienda tras ordenar y, no una variable.
-orden_y = np.argsort(y)
-rango = np.arange(y.size)
+orden_y = np.argsort(y) # Obtenemos los indices que ordenan el array y de menor a mayor
+rango = np.arange(y.size) # Creamos un array con el rango de indices del array y
 plt.figure()
-plt.scatter(rango, y[orden_y], color="black", s=16)
+plt.scatter(rango, y[orden_y], color="black", s=16) #Aqui ordenamos el array y con los indices obtenidos en orden_y para que se muestren de menor a mayor
 plt.xlabel("Viviendas ordenadas por MEDV observado")
 plt.ylabel("MEDV")
 guardar("sklearn-1-univariante-precios-ordenados.png")
@@ -58,13 +58,13 @@ guardar("sklearn-1-univariante-precios-ordenados.png")
 lineal = LinearRegression()
 lineal.fit(X, y)
 
-orden_x = np.argsort(X[:, 0])
+orden_x = np.argsort(X[:, 0]) # Obtenemos los indices que ordenan el array X de menor a mayor, en vez de ordenar el array y como en la celda anterior
 plt.figure()
 plt.scatter(X[:, 0], y, color="black", s=16)
 plt.plot(X[orden_x, 0], lineal.predict(X)[orden_x], color="blue", linewidth=3)
 plt.xlabel(variable)
 plt.ylabel("MEDV")
-guardar("sklearn-1-univariante-lineal.png")
+guardar("sklearn-1-univariante-lineal.png") # Mostramos la grafica de la regresion lineal, con los datos en negro y la linea de regresion en azul
 
 plt.figure()
 plt.plot(rango, y[orden_y], color="black", label="Observado")
@@ -72,10 +72,10 @@ plt.scatter(rango, lineal.predict(X)[orden_y], color="blue", s=15, label="Lineal
 plt.xlabel("Viviendas ordenadas por MEDV observado")
 plt.ylabel("MEDV")
 plt.legend()
-guardar("sklearn-1-univariante-lineal-orden-y.png")
+guardar("sklearn-1-univariante-lineal-orden-y.png") # Aqui la mostramos con los datos ordenados por el precio observado, siendo x el indice de cada viviendo siguiendo el orden.
 
 # %% Regresión SVR
-svr = make_pipeline(StandardScaler(), SVR(kernel="rbf", C=10, epsilon=1))
+svr = make_pipeline(StandardScaler(), SVR(kernel="rbf", C=10, epsilon=1)) # Para este modelo primero tenemos que estandarizar los datos ya que el kernel RBF es sensible a la escala de los datos.
 svr.fit(X, y)
 
 plt.figure()

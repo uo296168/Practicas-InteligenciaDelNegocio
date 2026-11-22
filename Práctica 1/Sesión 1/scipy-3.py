@@ -28,3 +28,24 @@ if resultado.pvalue < 0.05:
     print("Rechazamos H0: hay evidencia de una diferencia media.")
 else:
     print("No rechazamos H0: la evidencia no es suficiente.")
+
+from scipy.stats import wilcoxon
+
+resultado_wilcoxon = wilcoxon( 
+    diferencias, zero_method="wilcox", correction=False,
+    alternative="two-sided", method="asymptotic") # Calculamos el contraste de Wilcoxon para las diferencias, sin corrección de continuidad, para una prueba bilateral y usando el método asintótico.
+
+print(f"Wilcoxon W = {resultado_wilcoxon.statistic:.6f}; p = {resultado_wilcoxon.pvalue:.8f}") # Imprimimos el estadistico W y el p-valor del contraste de Wilcoxon con 6 y 8 decimales respectivamente.
+if resultado_wilcoxon.pvalue < 0.05:
+    print("Wilcoxon: rechazamos H0 de diferencias simétricas alrededor de cero.") 
+else:
+    print("Wilcoxon: no rechazamos H0 de diferencias simétricas alrededor de cero.") # En funcion del p-valor rechazamos o no la hipótesis nula de que las diferencias son simétricas alrededor de cero.
+
+if (resultado.pvalue < 0.05) == (resultado_wilcoxon.pvalue < 0.05):
+    print("Ambos contrastes coinciden en la decisión con alpha = 0.05.") # Si ambos contrastes dan la misma decisión con alpha = 0.05, lo imprimimos.
+else:
+    print("Los contrastes dan decisiones distintas con alpha = 0.05.")
+print("Ambos requieren independencia entre sujetos; el contraste t supone normalidad de las diferencias para su inferencia exacta.")
+print("Wilcoxon usa rangos y no exige normalidad; su interpretación como contraste de localización supone simetría.")
+print("El p-valor de Wilcoxon es aproximado: se ajusta por empates, se descarta el cero y no se aplica corrección de continuidad.")
+                              

@@ -34,7 +34,7 @@ k = 5
 
 modelos = {
     "Lineal": make_pipeline(
-        SelectKBest(score_func=f_regression, k=k),
+        SelectKBest(score_func=f_regression, k=k), # Seleccionamos las k mejores variables segun la funcion f_regression, que es una prueba estadistica para regresion lineal
         LinearRegression()
     ),
     "SVR": make_pipeline(
