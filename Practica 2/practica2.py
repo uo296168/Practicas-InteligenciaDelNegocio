@@ -293,11 +293,11 @@ mostrar([
 # %% 5. Diagnóstico
 ausentes = ["ingresos_mensuales", "puntuacion_credito", "saldo_hace_3m"]
 print(pd.DataFrame({
-    "% sin dato": 100 * X_train[ausentes].isna().mean(),
-    "% abandono si falta": [100 * y_train[X_train[c].isna()].mean() for c in ausentes],
-    "% abandono si consta": [100 * y_train[X_train[c].notna()].mean() for c in ausentes],
+    "% sin dato": 100 * X_train[ausentes].isna().mean(), #Consultamos el porcentaje de datos faltantes para cada columna
+    "% abandono si falta": [100 * y_train[X_train[c].isna()].mean() for c in ausentes], # Calculamos el porcentaje de abandono para los clientes que tienen datos faltantes en cada columna de ausentes
+    "% abandono si consta": [100 * y_train[X_train[c].notna()].mean() for c in ausentes], # Calculamos el porcentaje de abandono para los clientes que tienen datos presentes en cada columna de ausentes
 }).round(1), "\n")
-tramo = pd.cut(X_train["edad"], [17, 30, 50, 90])
+tramo = pd.cut(X_train["edad"], [17, 30, 50, 90]) # Dividimos la variable edad en tres tramos: 18-30, 31-50 y 51-90
 print((100 * X_train[ausentes].isna().groupby(tramo, observed=True).mean()).round(1))  # % sin dato por edad
 
 

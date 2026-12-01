@@ -22,7 +22,7 @@ plt.xlabel("Diferencia: izquierda - derecha (s)")
 plt.ylabel("Frecuencia")
 plt.show()
 
-resultado = ttest_1samp(diferencias, popmean=0)
+resultado = ttest_1samp(diferencias, popmean=0) # Calculamos el contraste t de Student para una muestra, comparando las diferencias con una media poblacional de 0.
 print(f"t = {resultado.statistic:.3f}; p = {resultado.pvalue:.4f}")
 if resultado.pvalue < 0.05:
     print("Rechazamos H0: hay evidencia de una diferencia media.")
