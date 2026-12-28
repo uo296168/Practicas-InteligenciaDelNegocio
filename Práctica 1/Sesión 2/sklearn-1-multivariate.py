@@ -116,3 +116,16 @@ for k in [3, 5, 8]:
         mse = mean_squared_error(y, prediccion)
 
         print(f"{nombre}: MSE = {mse:.3f}")
+        
+for k in [3, 5, 8]:
+    for c in [1, 10, 100]:
+        modelo_svr.set_params(selectkbest__k=k, svr__C=c)
+
+        modelo_svr.fit(X, y)
+        prediccion = modelo_svr.predict(X)
+
+        mse = mean_squared_error(y, prediccion)
+
+        print(f"K: {k}, C: {c}, MSE: {mse:.3f}")
+        
+        modelos["SVR"].set_params(selectkbest__k=k, svr__C=10)
